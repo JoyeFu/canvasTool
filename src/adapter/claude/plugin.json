@@ -1,0 +1,12 @@
+{
+  "name": "canvas-tool",
+  "version": "0.1.0",
+  "description": "Create interactive canvas reports and dashboards from structured data.",
+  "author": { "name": "canvas-tool" },
+  "mcpServers": {
+    "canvas": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs", "mcp"]
+    }
+  }
+}

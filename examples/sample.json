@@ -1,0 +1,70 @@
+{
+  "title": "构建质量周报（示例）",
+  "description": "本周构建成功率 **96.4%**，失败主要集中在 `integration` 阶段。",
+  "source": "示例数据",
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        { "value": 1248, "label": "构建次数" },
+        { "value": "96.4%", "label": "成功率", "tone": "success" },
+        { "value": 45, "label": "失败", "tone": "danger" },
+        { "value": "8.2 分钟", "label": "平均耗时", "tone": "info" }
+      ]
+    },
+    { "type": "callout", "title": "需要关注", "text": "周三失败数升高，和依赖升级时间重合。", "tone": "warning" },
+    {
+      "type": "grid",
+      "columns": [
+        [
+          {
+            "type": "chart",
+            "kind": "bar",
+            "title": "每日构建量",
+            "unit": "次",
+            "labels": ["周一", "周二", "周三", "周四", "周五"],
+            "series": [{ "name": "构建", "values": [210, 260, 300, 240, 238] }]
+          }
+        ],
+        [
+          {
+            "type": "chart",
+            "kind": "line",
+            "title": "阶段耗时",
+            "unit": "分钟",
+            "labels": ["周一", "周二", "周三", "周四", "周五"],
+            "series": [
+              { "name": "build", "values": [3.1, 3.4, 3.8, 3.2, 3.0] },
+              { "name": "integration", "values": [4.2, 4.5, 6.1, 5.0, 4.6] }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "type": "tabs",
+      "tabs": [
+        {
+          "label": "阶段明细",
+          "blocks": [
+            {
+              "type": "table",
+              "columns": ["阶段", "运行次数", "失败", "平均耗时(分钟)"],
+              "rows": [
+                ["lint", 1248, 4, 0.6],
+                ["build", 1244, 9, 3.3],
+                ["integration", 1235, 32, 4.9]
+              ]
+            }
+          ]
+        },
+        {
+          "label": "后续动作",
+          "blocks": [
+            { "type": "list", "ordered": true, "items": ["固定 `integration` 依赖版本", "为失败用例补充重试统计"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

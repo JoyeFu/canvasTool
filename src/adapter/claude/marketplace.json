@@ -1,0 +1,12 @@
+{
+  "name": "canvas-local",
+  "description": "Local marketplace for the canvas-tool plugin.",
+  "owner": { "name": "canvas-tool" },
+  "plugins": [
+    {
+      "name": "canvas-tool",
+      "source": "./plugin",
+      "description": "Create interactive canvas reports and dashboards from structured data."
+    }
+  ]
+}

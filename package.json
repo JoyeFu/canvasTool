@@ -1,0 +1,32 @@
+{
+  "name": "canvas-tool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Host-independent canvas rendering tool for OpenCode, suite-code, Codex and Claude.",
+  "main": "./dist/index.js",
+  "bin": {
+    "canvas-tool": "./dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./adapter/opencode/v1": "./dist/adapter/opencode/v1/index.js",
+    "./adapter/opencode/v2": "./dist/adapter/opencode/v2/index.js"
+  },
+  "files": ["dist", "skills"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && tsx --test test/canvas.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.12",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

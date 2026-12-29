@@ -1,0 +1,250 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canvas</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #fbfbfa; --surface: #ffffff; --fill: #f1f1ef; --line: #e4e4e0;
+  --text: #1d1d1b; --muted: #6b6b66; --faint: #9a9a94;
+  --info: #2f6fd6; --success: #1f8a4c; --warning: #b77400; --danger: #c43c3c; --neutral: #1d1d1b;
+  --s0: #3b7be0; --s1: #d9822b; --s2: #2f9e78; --s3: #9a5fd0; --s4: #d04f7d; --s5: #7d8590;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151514; --surface: #1c1c1b; --fill: #262624; --line: #31312e;
+    --text: #ececea; --muted: #a3a39d; --faint: #73736e;
+    --info: #6aa2f5; --success: #4cc27f; --warning: #e3a83e; --danger: #ef6b6b; --neutral: #ececea;
+    --s0: #5d95f0; --s1: #e8984a; --s2: #45b78f; --s3: #b283e2; --s4: #e06e95; --s5: #949ca6;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; }
+main { max-width: 1040px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 32px) 48px; display: flex; flex-direction: column; gap: 20px; }
+h1 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 650; }
+h2 { margin: 8px 0 0; font-size: 16px; font-weight: 620; }
+h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+p { margin: 0; }
+header { display: flex; flex-direction: column; gap: 8px; }
+.muted { color: var(--muted); }
+.source { color: var(--faint); font-size: 12px; }
+code { font: 0.9em ui-monospace, "Cascadia Code", Consolas, monospace; background: var(--fill); border-radius: 4px; padding: 1px 5px; }
+pre { margin: 0; overflow: auto; background: var(--fill); border-radius: 8px; padding: 12px 14px; }
+pre code { background: none; padding: 0; font-size: 12px; }
+ul, ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.callout { border-left: 3px solid var(--tone); background: color-mix(in srgb, var(--tone) 8%, var(--surface)); border-radius: 6px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.callout b { color: var(--tone); font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.stat strong { display: block; font-size: 22px; line-height: 1.2; font-weight: 650; color: var(--tone); font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
+.scroll { overflow-x: auto; margin: 0 -14px -14px; }
+.scroll:first-child { margin-top: -14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 500; white-space: nowrap; border-top: 0; }
+th button { all: unset; display: inline-flex; gap: 4px; cursor: pointer; }
+th button:hover, th button:focus-visible { color: var(--text); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr:hover { background: var(--fill); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel { display: flex; flex-direction: column; }
+.grid > .column > .panel:last-child { flex: 1; }
+.chart { margin-top: auto; }
+.tabs { display: flex; flex-direction: column; gap: 16px; }
+.tablist { display: flex; flex-wrap: wrap; gap: 6px; }
+.tablist button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.tablist button[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart text { fill: var(--faint); font-size: 11px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 12px; white-space: nowrap; box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); display: none; z-index: 1; }
+</style>
+</head>
+<body>
+<main id="root"></main>
+<script type="application/json" id="data">__CANVAS_DATA__</script>
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById("data").textContent)
+  const number = (value) => typeof value === "number" ? value.toLocaleString(undefined, { maximumFractionDigits: 2 }) : value
+  const el = (tag, props = {}, children = []) => {
+    const node = document.createElement(tag)
+    for (const [key, value] of Object.entries(props)) {
+      if (key === "class") node.className = value
+      else if (key === "tone") node.style.setProperty("--tone", `var(--${value || "neutral"})`)
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), value)
+      else node.setAttribute(key, value)
+    }
+    node.append(...[children].flat().filter((child) => child !== undefined && child !== null && child !== false))
+    return node
+  }
+  const svg = (tag, attrs = {}, children = []) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag)
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
+    node.append(...[children].flat())
+    return node
+  }
+  const inline = (value) => String(value).split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean).map((part) =>
+    part.startsWith("`") && part.endsWith("`") && part.length > 2 ? el("code", {}, part.slice(1, -1))
+    : part.startsWith("**") && part.endsWith("**") && part.length > 4 ? el("strong", {}, part.slice(2, -2))
+    : part)
+  const column = (blocks) => el("div", { class: "column" }, blocks.map(render))
+
+  function table(block) {
+    let sort = { index: -1, dir: 1 }
+    const body = el("tbody")
+    const numeric = block.columns.map((_, index) => block.rows.length > 0 && block.rows.every((row) => typeof row[index] === "number"))
+    const buttons = block.columns.map((name, index) => el("button", {
+      type: "button",
+      title: "Sort",
+      onclick: () => {
+        sort = sort.index === index ? (sort.dir === 1 ? { index, dir: -1 } : { index: -1, dir: 1 }) : { index, dir: 1 }
+        draw()
+      },
+    }, name))
+    function draw() {
+      const rows = sort.index === -1 ? block.rows : block.rows.toSorted((a, b) => {
+        const left = a[sort.index], right = b[sort.index]
+        return sort.dir * (numeric[sort.index] ? left - right : String(left).localeCompare(String(right)))
+      })
+      buttons.forEach((button, index) => {
+        button.textContent = block.columns[index] + (sort.index === index ? (sort.dir === 1 ? " ↑" : " ↓") : "")
+      })
+      body.replaceChildren(...rows.map((row) => el("tr", {}, row.map((cell, index) =>
+        el("td", numeric[index] ? { class: "num" } : {}, numeric[index] ? number(cell) : inline(cell))))))
+    }
+    draw()
+    return el("section", { class: "panel" }, [
+      block.title && el("h3", {}, block.title),
+      el("div", { class: "scroll" }, el("table", {}, [
+        el("thead", {}, el("tr", {}, buttons.map((button, index) => el("th", numeric[index] ? { class: "num" } : {}, button)))),
+        body,
+      ])),
+    ])
+  }
+
+  function chart(block) {
+    const host = el("div", { class: "chart" })
+    let drawn = 0
+    // Redrawn at the host's width so axis labels keep one size in narrow and wide panels.
+    new ResizeObserver(() => {
+      const width = Math.round(host.clientWidth)
+      if (width === 0 || width === drawn) return
+      drawn = width
+      host.replaceChildren(...plot(block, host, width))
+    }).observe(host)
+    return el("section", { class: "panel" }, [
+      el("h3", {}, block.unit ? `${block.title} (${block.unit})` : block.title),
+      block.series.length > 1 && el("div", { class: "legend" }, block.series.map((series, s) => {
+        const swatch = el("i")
+        swatch.style.background = color(s)
+        return el("span", {}, [swatch, series.name])
+      })),
+      host,
+    ])
+  }
+
+  const color = (index) => `var(--s${index % 6})`
+
+  function plot(block, host, width) {
+    const height = 220, left = 48, right = 12, top = 10, bottom = 26
+    const all = block.series.flatMap((series) => series.values)
+    const low = Math.min(0, ...all), high = Math.max(low + 1e-9, ...all)
+    const magnitude = 10 ** Math.floor(Math.log10((high - low) / 4))
+    const step = [1, 2, 2.5, 5, 10].map((n) => n * magnitude).find((n) => n * 5 >= high - low) || magnitude * 10
+    const floor = Math.floor(low / step) * step, ceil = Math.ceil(high / step) * step
+    const y = (value) => top + (ceil - value) / (ceil - floor) * (height - top - bottom)
+    const band = (width - left - right) / Math.max(1, block.labels.length)
+    const x = (index) => left + band * (index + 0.5)
+    const ticks = Array.from({ length: Math.round((ceil - floor) / step) + 1 }, (_, index) => floor + index * step)
+    const every = Math.ceil(block.labels.length / Math.max(2, Math.floor(width / 64)))
+    const marks = block.kind === "line"
+      ? block.series.flatMap((series, s) => [
+          svg("polyline", { points: series.values.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: color(s), "stroke-width": 2 }),
+          ...series.values.map((v, i) => svg("circle", { cx: x(i), cy: y(v), r: 2.5, fill: color(s) })),
+        ])
+      : block.series.flatMap((series, s) => {
+          const slot = band * 0.72 / block.series.length
+          return series.values.map((v, i) => svg("rect", {
+            x: x(i) - band * 0.36 + slot * s, y: Math.min(y(v), y(0)), width: Math.max(1, slot - 1),
+            height: Math.max(0.5, Math.abs(y(0) - y(v))), rx: 1.5, fill: color(s),
+          }))
+        })
+    const tip = el("div", { class: "tip" })
+    const unit = block.unit ? ` ${block.unit}` : ""
+    const hits = block.labels.map((label, i) => {
+      const hit = svg("rect", { x: left + band * i, y: top, width: band, height: height - top - bottom, fill: "transparent" })
+      hit.addEventListener("pointermove", (event) => {
+        const box = host.getBoundingClientRect()
+        tip.replaceChildren(el("strong", {}, label), ...block.series.map((series) => el("div", {}, `${series.name}: ${number(series.values[i])}${unit}`)))
+        tip.style.display = "block"
+        const at = event.clientX - box.left
+        tip.style.left = `${Math.max(0, at + 12 + tip.offsetWidth > box.width ? at - tip.offsetWidth - 12 : at + 12)}px`
+        tip.style.top = `${Math.max(0, event.clientY - box.top - 20)}px`
+        hit.setAttribute("fill", "color-mix(in srgb, var(--text) 5%, transparent)")
+      })
+      hit.addEventListener("pointerleave", () => { tip.style.display = "none"; hit.setAttribute("fill", "transparent") })
+      return hit
+    })
+    return [
+      svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": block.title }, [
+        ...ticks.map((t) => svg("g", {}, [
+          svg("line", { x1: left, x2: width - right, y1: y(t), y2: y(t), stroke: "var(--line)" }),
+          svg("text", { x: left - 6, y: y(t) + 4, "text-anchor": "end" }, number(t)),
+        ])),
+        ...block.labels.flatMap((label, i) => i % every ? [] : [svg("text", { x: x(i), y: height - 8, "text-anchor": "middle" }, label)]),
+        ...marks,
+        ...hits,
+      ]),
+      tip,
+    ]
+  }
+
+  function tabs(block) {
+    const panel = el("div", { class: "column", role: "tabpanel" })
+    const buttons = block.tabs.map((tab, index) => el("button", { type: "button", role: "tab", onclick: () => show(index) }, tab.label))
+    function show(index) {
+      buttons.forEach((button, i) => button.setAttribute("aria-selected", String(i === index)))
+      panel.replaceChildren(...block.tabs[index].blocks.map(render))
+    }
+    show(0)
+    return el("div", { class: "tabs" }, [el("div", { class: "tablist", role: "tablist" }, buttons), panel])
+  }
+
+  function render(block) {
+    switch (block.type) {
+      case "heading": return el("h2", {}, block.text)
+      case "text": return el("p", block.muted ? { class: "muted" } : {}, inline(block.text))
+      case "callout": return el("div", { class: "callout", tone: block.tone || "info" }, [block.title && el("b", {}, block.title), el("p", {}, inline(block.text))])
+      case "stats": return el("div", { class: "stats" }, block.items.map((item) =>
+        el("div", { class: "stat", tone: item.tone }, [el("strong", {}, number(item.value)), el("span", {}, item.label)])))
+      case "table": return table(block)
+      case "chart": return chart(block)
+      case "list": return el(block.ordered ? "ol" : "ul", {}, block.items.map((item) => el("li", {}, inline(item))))
+      case "code": return el("pre", {}, el("code", {}, block.text))
+      case "grid": return el("div", { class: "grid" }, block.columns.map(column))
+      case "tabs": return tabs(block)
+    }
+  }
+
+  document.title = data.title
+  document.getElementById("root").append(
+    el("header", {}, [
+      el("h1", {}, data.title),
+      data.description && el("p", { class: "muted" }, inline(data.description)),
+      data.source && el("p", { class: "source" }, data.source),
+    ]),
+    ...data.blocks.map(render),
+  )
+})()
+</script>
+</body>
+</html>

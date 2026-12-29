@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "canvas": {
+      "command": "node",
+      "args": ["./server.mjs", "mcp"],
+      "cwd": "./",
+      "env_vars": ["CANVAS_DIR", "CANVAS_OPEN", "HOME", "USERPROFILE", "PATH"]
+    }
+  }
+}

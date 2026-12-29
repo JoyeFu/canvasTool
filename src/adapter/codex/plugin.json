@@ -1,0 +1,11 @@
+{
+  "name": "canvas-tool",
+  "version": "0.1.0",
+  "description": "Create interactive canvas reports and dashboards from structured data.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Canvas",
+    "shortDescription": "Interactive reports and dashboards"
+  }
+}
