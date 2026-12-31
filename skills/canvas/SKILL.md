@@ -13,7 +13,12 @@ Use a canvas for a standalone result the user will read, compare or come back to
 
 Skip it for code changes, short answers, and anything that reads fine as a few sentences or one small table in the reply.
 
-## Create
+## Choose a document format
+
+- For a self-contained report, use `canvas_create` with a document of blocks.
+- For incremental data, text edits or review threads, check `canvas_capabilities` and use `canvas_start` with A2UI messages. See **Incremental work** below. A saved HTML file is a snapshot. Live actions require a connected host or local session.
+
+## Create a block report
 
 The host may prefix the tool names, for example `canvas_canvas_create`. Use the names listed for this session.
 
@@ -24,9 +29,9 @@ The host may prefix the tool names, for example `canvas_canvas_create`. Use the 
 
 New canvases open in the user's browser unless the host turned that off. Call `canvas_open` when the user wants to see one again. When a result says `"opened": false`, link the returned `filePath`.
 
-## Update
+## Update an existing canvas
 
-Use `canvas_list` to find a canvas, `canvas_read` to get its document, edit it, and send the whole document to `canvas_update`. The id and file path stay the same.
+Use `canvas_list` to find the id and `canvas_read` to check the current revision and format. If the JSON result omits `surface`, send the complete edited block document to `canvas_update`. If `surface` is present (including null after deletion), use `canvas_apply`. A deleted surface needs a new `createSurface` before further component updates. Keep the existing canvas id.
 
 ## Document
 

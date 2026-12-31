@@ -1,10 +1,39 @@
-# canvas-tool
+# A2Canvas · canvas-tool
 
-通用的 Canvas 渲染工具。Agent 传入结构化 JSON，工具校验后生成独立的交互 HTML 页面。可接入 OpenCode（含 suite-code）、Codex 和 Claude。
+Agent 用结构化 JSON 创建可离线打开的 HTML 报告，也可以通过 A2UI 1.0 子集持续更新同一张画布。支持 CLI、OpenCode（含 suite-code）、Codex 和 Claude。当前提供 17 个工具，宿主内嵌、事件回传和编辑能力取决于接入方式。
 
-新增 A2Canvas 增量更新、实时预览、审查回传和版本恢复。参见 [阶段实施记录与可运行示例](docs/implementation.md)。原始穿刺版规格见 [DESIGN.md](DESIGN.md)。
+## 快速开始
 
-后续产品规划见 [A2Canvas 使用场景与 A2UI 验证计划](docs/A2Canvas.md) 和 [功能清单](docs/A2Canvas-backlog.md)。
+建议使用 Node.js 22 或 24。在仓库根目录运行以下 PowerShell 命令。
+
+```powershell
+npm ci
+npm run build
+node dist/cli.js create examples/architecture.json --open
+```
+
+需要增量更新或选区评审时，创建一张 A2UI 画布。
+
+```powershell
+node dist/cli.js capabilities
+$report = node dist/cli.js start examples/a2canvas.json | ConvertFrom-Json
+$report.id
+node dist/cli.js live $report.id --edit
+```
+
+打开终端输出的本机地址，按 Ctrl+C 停止服务。地址包含会话凭证，请勿公开。磁盘 HTML 是保存时的快照，重新打开实时会话需使用原 ID 和相同的存储目录。
+
+| 任务 | 创建 | 后续修改 |
+|---|---|---|
+| 独立报告、图表、看板 | `canvas_create` 接收 `canvas.title` 和 `canvas.blocks` | `canvas_update` 替换整份文档 |
+| 持续更新、选区编辑、建议评审 | `canvas_start` 接收 `title` 和 `messages` | `canvas_apply` 提交消息批次，携带 `baseRevision` 和 `requestId` |
+
+## 文档导航
+
+- [当前实现与可复现实例](docs/implementation.md) · [Agent 输入格式](skills/canvas/SKILL.md) · [17 个工具](#工具)
+- [26 个场景与业界对标](docs/A2Canvas.md) · [104 项原始验收要求](docs/A2Canvas-backlog.md) · [当前覆盖与缺口](docs/coverage.md)
+
+## 项目结构
 
 ```text
 src/
@@ -69,7 +98,7 @@ npm test
 | --- | --- |
 | `canvas_create` | 创建并打开 Canvas |
 | `canvas_read` | 读取 Canvas 元数据和文档 |
-| `canvas_update` | 原地替换文档 |
+| `canvas_update` | 原地替换由 canvas_create 创建的文档 |
 | `canvas_list` | 列出已保存的 Canvas |
 | `canvas_open` | 再次打开 Canvas |
 | `canvas_capabilities` | 查询 A2UI 消息子集和组件目录 |
