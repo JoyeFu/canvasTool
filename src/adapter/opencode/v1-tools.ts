@@ -10,7 +10,7 @@ export function createV1Tools(options: CanvasOptions = {}) {
         args: tool.shape,
         execute: async (args: unknown, context?: { metadata?: (input: { title: string; metadata: object }) => void }) => {
           const result = await tool.run(args)
-          if (result && typeof result === "object" && "filePath" in result) {
+          if (!tool.name.startsWith("canvas_export_") && result && typeof result === "object" && "filePath" in result) {
             const { title, filePath, id } = result as { title: string; filePath: string; id: string }
             context?.metadata?.({ title, metadata: { canvas: { id, filePath } } })
           }

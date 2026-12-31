@@ -1,0 +1,91 @@
+{
+  "title": "构建质量与代码审查 · 示例",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "build",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "intro",
+              "table",
+              "review"
+            ]
+          },
+          {
+            "id": "intro",
+            "component": "Text",
+            "text": {
+              "@path": "/summary"
+            }
+          },
+          {
+            "id": "table",
+            "component": "Block",
+            "@catalogId": "urn:a2canvas:catalog:1",
+            "block": {
+              "type": "table",
+              "title": "按阶段查看失败记录",
+              "columns": [
+                "阶段",
+                "失败次数"
+              ],
+              "rows": {
+                "@path": "/rows"
+              }
+            }
+          },
+          {
+            "id": "review",
+            "component": "Block",
+            "@catalogId": "urn:a2canvas:catalog:1",
+            "block": {
+              "type": "review",
+              "issues": {
+                "@path": "/issues"
+              }
+            }
+          }
+        ],
+        "dataModel": {
+          "summary": "45 次失败",
+          "rows": [
+            [
+              "集成",
+              31
+            ],
+            [
+              "编译",
+              10
+            ],
+            [
+              "检查",
+              4
+            ]
+          ],
+          "issues": [
+            {
+              "id": "i1",
+              "title": "集成测试等待超时",
+              "location": "tests/build.ts:41"
+            },
+            {
+              "id": "i2",
+              "title": "编译参数缺失",
+              "location": "build.ts:22"
+            },
+            {
+              "id": "i3",
+              "title": "检查规则不一致",
+              "location": "lint.ts:13"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

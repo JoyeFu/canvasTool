@@ -1,0 +1,53 @@
+{
+  "title": "发布说明评审 · 示例",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "release",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "dataModel": {
+          "summary": "本次更新将对所有用户开放，计划于周五发布。"
+        },
+        "components": [
+          {
+            "component": "Column",
+            "id": "root",
+            "children": [
+              "summary",
+              "scope",
+              "checks"
+            ]
+          },
+          {
+            "component": "Text",
+            "id": "summary",
+            "text": {
+              "@path": "/summary"
+            }
+          },
+          {
+            "component": "Block",
+            "id": "scope",
+            "@catalogId": "urn:a2canvas:catalog:1",
+            "block": {
+              "type": "markdown",
+              "text": "## 发布范围\n\n首批仅覆盖 **10% 的用户**。观察 24 小时后，再决定是否扩大范围。"
+            }
+          },
+          {
+            "component": "Block",
+            "id": "checks",
+            "@catalogId": "urn:a2canvas:catalog:1",
+            "block": {
+              "type": "callout",
+              "title": "评审意见",
+              "text": "摘要与发布范围不一致。请将“所有用户”替换为“首批 10% 的用户”，核对修改后再写入。",
+              "tone": "info"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

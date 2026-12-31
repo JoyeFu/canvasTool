@@ -13,20 +13,41 @@
     "./adapter/opencode/v1": "./dist/adapter/opencode/v1/index.js",
     "./adapter/opencode/v2": "./dist/adapter/opencode/v2/index.js"
   },
-  "files": ["dist", "skills"],
+  "files": [
+    "dist",
+    "skills"
+  ],
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "typecheck": "tsc --noEmit",
+    "build": "tsx scripts/build.ts",
+    "typecheck": "tsc --noEmit && tsx scripts/check-sources.ts",
+    "report:coverage": "npm run build && tsx scripts/coverage.ts",
+    "demo:insights": "npm run build && tsx examples/insights.ts --live",
+    "demo:engineering": "npm run build && tsx examples/engineering.ts --live",
+    "test:ide": "npm run build && tsx scripts/test-ide.ts",
+    "demo:workflow": "npm run build && tsx examples/workflow.ts",
+    "test:browser": "npm run build && tsx --test --test-concurrency=1 test/live.test.ts test/insights.test.ts test/planning.test.ts test/export.test.ts test/edit.test.ts",
     "test": "npm run build && tsx --test test/canvas.test.ts"
   },
   "devDependencies": {
+    "@dagrejs/dagre": "^3.1.5",
+    "@modelcontextprotocol/ext-apps": "^2.2.0",
+    "@types/markdown-it": "^14.2.0",
     "@types/node": "^24.0.0",
+    "@types/vscode": "^1.90.0",
     "esbuild": "^0.25.12",
+    "fflate": "^0.8.4",
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^14.5.0",
+    "mermaid": "^11.17.2",
     "tsx": "^4.20.0",
     "typescript": "^5.9.3",
+    "write-excel-file": "^4.1.24",
     "zod": "^4.4.3"
   },
   "engines": {
     "node": ">=18"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

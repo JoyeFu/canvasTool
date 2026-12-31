@@ -1,0 +1,180 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { chromium } from "playwright-core"
+import path from "node:path"
+import os from "node:os"
+import fs from "node:fs/promises"
+import { pathToFileURL } from "node:url"
+
+const api=await import(pathToFileURL(path.resolve("dist/index.js")).href)
+async function fixture(t:test.TestContext) {
+  const directory=await fs.mkdtemp(path.join(os.tmpdir(),"canvas-edit-"))
+  t.after(()=>fs.rm(directory,{recursive:true,force:true}))
+  const store=api.createStore(directory)
+  const {id}=await store.start("Test",[{version:"1.0",createSurface:{
+    surfaceId:"s",catalogId:"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+    dataModel:{summary:"成功，成功",shared:"同步"},
+    components:[
+      {component:"Column",id:"root",children:["intro","md","a","b"]},
+      {component:"Text",id:"intro",text:{"@path":"/summary"}},
+      {component:"Block",id:"md","@catalogId":"urn:a2canvas:catalog:1",block:{type:"markdown",text:"**OK**"}},
+      ...["a","b"].map(id=>({id,component:"Text",text:{"@path":"/shared"}})),
+    ]}}])
+  return {store,id,directory}
+}
+test("edit preview preserves bindings, rejects ambiguous and shared targets, supports replay",async t=>{
+  const {id,directory,store}=await fixture(t)
+  const tools=api.createTools({directory,open:false})
+  const call=(name:string,args:object)=>tools.find((x:{name:string})=>x.name===name).run(args)
+  const preview=(args:object)=>call("canvas_preview_edit",{id,revision:1,component:"intro",original:"成功",replacement:"失败",...args})
+  await assert.rejects(preview({}),/Ambiguous/)
+  await assert.rejects(preview({start:2}),/mismatch/)
+  await assert.rejects(preview({component:"a",original:"同步"}),/Shared/)
+  const literal=await preview({component:"md",original:"OK"})
+  assert.equal(literal.apply.messages[0].updateComponents.components[0].block.text,"**失败**")
+  const result=await preview({start:3})
+  assert.equal(result.after,"成功，失败")
+  assert.equal((await store.read(id)).revision,1)
+  await call("canvas_apply",result.apply)
+  await call("canvas_apply",result.apply)
+  const current=await store.read(id)
+  assert.equal(current.revision,2)
+  assert.equal(current.surface.data.summary,result.after)
+  assert.deepEqual(current.surface.components.intro.text,{"@path":"/summary"})
+  await assert.rejects(call("canvas_apply",literal.apply),/conflict/)
+})
+test("local editing requires opt-in, previews selection, commits, undoes and detects stale drafts",async t=>{
+  const {id,directory,store}=await fixture(t)
+  const live=await api.serveCanvas(id,()=>{},directory,{},{editable:true})
+  const readonly=await api.serveCanvas(id,()=>{},directory)
+  t.after(()=>{live.close();readonly.close()})
+  const browser=await chromium.launch({channel:process.env.CANVAS_BROWSER||"chrome"})
+  t.after(()=>browser.close())
+  const page=await browser.newPage({viewport:{width:390,height:800}})
+  page.setDefaultTimeout(6000)
+  const errors:string[]=[]
+  page.on("pageerror",e=>errors.push(e.message))
+  const button=(name:string)=>page.getByRole("button",{name,exact:true})
+  for (const url of [readonly.url,(await live.preview()).url]) {
+    await page.goto(url)
+    assert.equal(await button("局部编辑").count(),0)
+    assert.equal((await page.request.post(url+"edit",{headers:{Origin:new URL(url).origin},data:{revision:1,undo:true}})).status(),url===readonly.url ? 403 : 404)
+  }
+  await page.goto(live.url)
+  await button("局部编辑").first().click()
+  await page.getByLabel("原文").evaluate((input:HTMLTextAreaElement)=>input.setSelectionRange(3,5))
+  await page.getByText(/已选片段/).waitFor()
+  await page.getByLabel("替换为").fill("失败")
+  await button("预览修改").click()
+  await button("确认写入").waitFor()
+  assert.equal(await page.locator(".edit-line").last().textContent(),"成功，失败")
+  assert.equal((await store.read(id)).revision,1)
+  await button("确认写入").click()
+  await page.getByText("成功，失败",{exact:true}).waitFor()
+  await button("撤销上次编辑").click()
+  await page.getByText(/本机实时预览 · v3/).waitFor()
+  assert.equal((await store.read(id)).surface.data.summary,"成功，成功")
+  await button("重做上次编辑").click()
+  await page.getByText(/本机实时预览 · v4/).waitFor()
+  assert.equal((await store.read(id)).surface.data.summary,"成功，失败")
+  await button("局部编辑").first().click()
+  await page.getByLabel("替换为").fill("changed")
+  await button("预览修改").click()
+  await button("确认写入").waitFor()
+  await store.restore(id,4,1)
+  await button("确认写入").click()
+  await page.getByText(/版本已变化/).waitFor()
+  assert.equal((await store.read(id)).revision,5)
+  assert.deepEqual(errors,[])
+})
+
+test("review history persists independently, guards both versions and stays out of snapshots",async t=>{
+  const {store,directory,id}=await fixture(t)
+  const tools=api.createTools({directory,open:false})
+  const run=(name:string,command?:object)=>tools.find((x:{name:string})=>x.name===name).run({id,command})
+  const anchor={component:"intro",original:"成功",start:3,revision:1,message:"private-note"}
+  const comment=await run("canvas_review",{...anchor,action:"comment"})
+  const reopened=api.createStore(directory)
+  const threads=(await reopened.reviews(id)).threads
+  assert.equal(threads[0].threadId,comment.thread.threadId)
+  const target={threadId:threads[0].threadId,version:1,revision:1}
+  await assert.rejects(store.review(id,{...target,action:"accept"}),/Expected suggestion/)
+  await store.review(id,{...target,action:"reply",message:"reviewed"},"editor")
+  await assert.rejects(store.review(id,{...target,action:"resolve"}),/Thread conflict/)
+  await store.review(id,{...target,version:2,action:"resolve"})
+  await store.review(id,{...target,version:3,action:"reopen"})
+  const suggest={...anchor,action:"suggest",replacement:"失败"}
+  const first=await store.review(id,suggest)
+  const other=await store.review(id,suggest)
+  const accept={...target,threadId:first.thread.threadId,action:"accept"}
+  assert.equal((await store.read(id)).revision,1)
+  await store.review(id,accept)
+  await assert.rejects(store.review(id,accept),/Revision conflict/)
+  const stale={...accept,revision:2,threadId:other.thread.threadId}
+  await assert.rejects(store.review(id,stale),/Revision conflict/)
+  await store.review(id,{...stale,action:"reject"})
+  const doc=await store.read(id)
+  assert.equal(doc.surface.data.summary,"成功，失败")
+  assert.equal(doc.revision,2)
+  assert.doesNotMatch(await fs.readFile(doc.filePath,"utf8"),/private-note/)
+  assert.doesNotMatch(JSON.stringify(doc),/private-note/)
+  await store.restore(id,2,1)
+  const result=await run("canvas_reviews")
+  assert.deepEqual(result.threads.map((x:{state:string})=>x.state),["rejected","accepted","open"])
+  assert.equal(result.threads[2].events[1].actor,"editor")
+  const readOnly=await api.serveCanvas(id,()=>{},directory)
+  t.after(()=>readOnly.close())
+  assert.equal((await fetch(readOnly.url+"reviews")).status,403)
+  assert.doesNotMatch(await (await fetch((await readOnly.preview()).url)).text(),/private-note/)
+})
+
+test("editor creates discussions, replies and accepts a persisted suggestion after restart",async t=>{
+  const {store,id,directory}=await fixture(t)
+  const launch=()=>api.serveCanvas(id,()=>{},directory,{},{editable:true})
+  let live=await launch()
+  t.after(()=>live.close())
+  const browser=await chromium.launch({channel:process.env.CANVAS_BROWSER||"chrome"})
+  t.after(()=>browser.close())
+  const page=await browser.newPage({viewport:{width:390,height:800}})
+  page.setDefaultTimeout(5000)
+  const errors:string[]=[]
+  page.on("pageerror",e=>errors.push(e.message))
+  await page.goto(live.url)
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).first().click()
+  const panel=()=>page.getByRole("button",{name:/批注与建议/}).click()
+  await click("局部编辑")
+  await page.getByLabel("批注或建议说明").fill("核对状态")
+  await click("添加批注")
+  await page.getByText("批注已保存").waitFor()
+  await panel()
+  await page.getByLabel("回复内容").fill("已复核")
+  await click("回复")
+  await page.getByText("已复核",{exact:true}).waitFor()
+  await click("解决")
+  await page.getByText(/待处理 0 条/).waitFor()
+  await click("关闭")
+  await click("局部编辑")
+  await page.getByLabel("替换为").fill("全部通过")
+  await page.getByLabel("批注或建议说明").fill("精简表述")
+  await click("预览修改")
+  await page.getByText("确认写入").waitFor()
+  await click("提交建议")
+  await page.getByText("建议已提交，等待处理").waitFor()
+  assert.equal((await store.read(id)).revision,1)
+  live.close()
+  live=await launch()
+  await page.goto(live.url)
+  await panel()
+  await click("接受建议")
+  await click("确认接受并写入")
+  await page.getByText(/待处理 0 条/).waitFor()
+  await click("查看已处理")
+  await page.getByText(/修改建议.*已接受/).waitFor()
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),390)
+  await click("关闭")
+  await page.getByText("全部通过",{exact:true}).waitFor()
+  await click("撤销上次编辑")
+  await page.getByText(/本机实时预览 · v3/).waitFor()
+  assert.equal((await store.read(id)).surface.data.summary,"成功，成功")
+  assert.deepEqual(errors,[])
+})

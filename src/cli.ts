@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+import { renderCanvas } from "./core/render"
+import { createStore } from "./core/store"
+import { serveCanvas } from "./core/live"
 import fs from "node:fs/promises"
 import { serveMcp } from "./mcp"
 import { createTools, errorMessage, formatResult } from "./core/tools"
@@ -16,6 +19,42 @@ async function main() {
     case undefined:
     case "mcp":
       return serveMcp()
+    case "live": {
+      const emit = (event: unknown) => console.log(JSON.stringify(event))
+      const session = await serveCanvas(argument, emit, undefined, { submit: emit, retry: emit, cancel: emit }, {editable:process.argv.includes("--edit")})
+      console.log(session.url)
+      if (process.argv.includes("--preview")) console.log(JSON.stringify(await session.preview()))
+      return
+    }
+    case "start":
+      return call("canvas_start", await json(argument), second !== "--open")
+    case "reviews":
+      return call("canvas_reviews",{id:argument})
+    case "review":
+      return call("canvas_review",await json(argument))
+    case "edit":
+      return call("canvas_preview_edit", await json(argument))
+    case "apply":
+      return call("canvas_apply", await json(argument))
+    case "restore":
+      return call("canvas_restore", await json(argument))
+    case "compare": {
+      const result = await createStore().compare(argument, Number(second), process.argv[5] ? Number(process.argv[5]) : undefined)
+      if (process.argv[6]) await fs.writeFile(process.argv[6], renderCanvas(result.canvas), {flag:"wx"})
+      const { canvas, ...summary } = result
+      console.log(formatResult(summary))
+      return
+    }
+    case "template":
+      return call("canvas_template",{name:argument})
+    case "data":
+      return call("canvas_export_data",argument?.startsWith("cv_") ? {id:argument} : await json(argument))
+    case "pdf":
+      return call("canvas_export_pdf",{id:argument})
+    case "history":
+      return call("canvas_history", { id: argument })
+    case "capabilities":
+      return call("canvas_capabilities", {})
     case "create":
       return call("canvas_create", { canvas: await json(argument) }, second !== "--open")
     case "read":
@@ -29,6 +68,19 @@ async function main() {
     default:
       process.stdout.write(
         [
+          "canvas-tool live <id> [--preview] [--edit]",
+          "canvas-tool reviews <id>  Read discussions and suggestions",
+          "canvas-tool review <file.json>  Update a discussion or suggestion",
+          "canvas-tool edit <file.json>  Preview A2UI text replacement",
+          "canvas-tool capabilities",
+          "canvas-tool start <file.json> [--open]",
+          "canvas-tool apply <file.json>",
+          "canvas-tool compare <id> <from> [to] [new-report.html]",
+          "canvas-tool template [name]",
+          "canvas-tool pdf <id>",
+          "canvas-tool data <id|file.json>",
+          "canvas-tool history <id>",
+          "canvas-tool restore <file.json>",
           "canvas-tool mcp                          Serve the tools over MCP on stdio",
           "canvas-tool create <file.json> [--open]  Create a canvas",
           "canvas-tool read <id>",

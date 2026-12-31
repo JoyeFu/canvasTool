@@ -1,0 +1,178 @@
+{
+  "title": "发布计划与接口评审",
+  "description": "演示项目 · 2027 年 1 月迭代",
+  "source": "示例数据，未连接线上服务",
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        {
+          "value": "01.15",
+          "label": "计划发布日期"
+        },
+        {
+          "value": 5,
+          "label": "交付任务"
+        },
+        {
+          "value": "3 / 4",
+          "label": "已通过平台",
+          "tone": "warning"
+        }
+      ]
+    },
+    {
+      "type": "gantt",
+      "title": "交付排期",
+      "tasks": [
+        {
+          "id": "design",
+          "label": "接口定稿",
+          "owner": "产品",
+          "start": "2027-01-04",
+          "end": "2027-01-05",
+          "progress": 100,
+          "dependsOn": []
+        },
+        {
+          "id": "service",
+          "label": "服务开发",
+          "owner": "后端",
+          "start": "2027-01-06",
+          "end": "2027-01-10",
+          "progress": 80,
+          "dependsOn": [
+            "design"
+          ]
+        },
+        {
+          "id": "client",
+          "label": "客户端适配",
+          "owner": "客户端",
+          "start": "2027-01-06",
+          "end": "2027-01-11",
+          "progress": 65,
+          "dependsOn": [
+            "design"
+          ]
+        },
+        {
+          "id": "qa",
+          "label": "集成验证",
+          "owner": "测试",
+          "start": "2027-01-12",
+          "end": "2027-01-14",
+          "progress": 25,
+          "dependsOn": [
+            "client",
+            "service"
+          ]
+        },
+        {
+          "id": "release",
+          "label": "发布评审",
+          "owner": "发布组",
+          "start": "2027-01-15",
+          "end": "2027-01-15",
+          "progress": 0,
+          "dependsOn": [
+            "qa"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "heatmap",
+      "title": "多端验证通过率",
+      "unit": "%",
+      "columns": [
+        "登录",
+        "同步",
+        "检索",
+        "离线"
+      ],
+      "rows": [
+        "手机",
+        "折叠屏",
+        "平板",
+        "桌面"
+      ],
+      "values": [
+        [
+          100,
+          99,
+          98,
+          100
+        ],
+        [
+          95,
+          88,
+          96,
+          92
+        ],
+        [
+          100,
+          98,
+          97,
+          99
+        ],
+        [
+          100,
+          97,
+          100,
+          null
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "title": "发布前需要确认",
+      "text": "折叠屏同步通过率最低。桌面端离线验证尚无结果，矩阵中以破折号标记。"
+    },
+    {
+      "type": "tabs",
+      "tabs": [
+        {
+          "label": "接口变更",
+          "blocks": [
+            {
+              "type": "api",
+              "title": "同步任务详情",
+              "method": "GET",
+              "path": "/v2/sync/jobs/{id}",
+              "status": 200,
+              "previous": "{\"id\":\"job-27\",\"state\":\"running\",\"progress\":\"65\",\"legacy\":true}",
+              "response": "{\"id\":\"job-27\",\"state\":\"ready\",\"progress\":100,\"metrics\":{\"synced\":128,\"errors\":0}}"
+            },
+            {
+              "type": "callout",
+              "tone": "info",
+              "title": "兼容性提醒",
+              "text": "progress 从字符串变为数字，旧客户端需更新解析逻辑。"
+            }
+          ]
+        },
+        {
+          "label": "发布配置",
+          "blocks": [
+            {
+              "type": "jsonTree",
+              "title": "分批发布参数",
+              "json": "{\"release\":\"2027.01\",\"targets\":[\"phone\",\"foldable\",\"tablet\",\"desktop\"],\"rollout\":{\"enabled\":true,\"batches\":[5,25,100],\"pauseOnError\":true},\"checks\":{\"required\":[\"sync\",\"offline\"],\"exceptions\":null}}"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "补齐桌面端离线验证结果。",
+                "复核折叠屏同步异常。",
+                "确认旧客户端兼容性后再决定是否放行。"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

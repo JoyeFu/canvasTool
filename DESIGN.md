@@ -256,7 +256,8 @@ JSON 保存 `id`、`createdAt`、`updatedAt` 和完整 `canvas` 文档。HTML �
 | --- | --- |
 | `src/core/schema.ts` | 文档类型、表格和图表长度校验、JSON Schema 的 `anyOf` 改写 |
 | `src/core/render.ts` | 把文档嵌入 HTML 模板 |
-| `src/core/view.html` | 页面样式、布局和交互 |
+| `src/core/view.html` | 页面样式和结构 |
+| `src/browser/view.ts` | 页面渲染和交互入口 |
 | `src/core/store.ts` | ID 生成、读写、列表 |
 | `src/core/tools.ts` | 五个工具的输入校验、执行和结果格式 |
 | `src/core/open.ts` | 用系统程序打开本地文件 |

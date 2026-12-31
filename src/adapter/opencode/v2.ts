@@ -22,7 +22,7 @@ export default {
           execute: async (input: unknown) => {
             const result = await tool.run(input)
             const canvas =
-              result && typeof result === "object" && "filePath" in result
+              !tool.name.startsWith("canvas_export_") && result && typeof result === "object" && "filePath" in result
                 ? (result as { id: string; filePath: string })
                 : undefined
             return {

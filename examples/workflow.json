@@ -1,0 +1,117 @@
+{
+  "title": "项目检查 · A2Canvas",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "project",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "intro",
+              "options",
+              "job",
+              "results",
+              "notes"
+            ]
+          },
+          {
+            "id": "intro",
+            "component": "Text",
+            "text": "按目录统计本项目的源文件行数。运行期间可以取消，重试时沿用原参数。"
+          },
+          {
+            "id": "options",
+            "component": "Block",
+            "@catalogId": "urn:a2canvas:catalog:1",
+            "block": {
+              "type": "form",
+              "title": "选择检查范围",
+              "fields": [
+                {
+                  "name": "scope",
+                  "kind": "select",
+                  "label": "目录",
+                  "options": [
+                    "src",
+                    "test"
+                  ],
+                  "required": true
+                },
+                {
+                  "name": "limit",
+                  "kind": "number",
+                  "integer": true,
+                  "label": "显示文件数",
+                  "min": 1,
+                  "max": 50,
+                  "required": true
+                },
+                {
+                  "name": "note",
+                  "kind": "text",
+                  "label": "备注",
+                  "maxLength": 80
+                },
+                {
+                  "name": "blank",
+                  "kind": "checkbox",
+                  "label": "计入空行"
+                }
+              ]
+            }
+          },
+          {
+            "id": "job",
+            "component": "Block",
+            "@catalogId": "urn:a2canvas:catalog:1",
+            "block": {
+              "@path": "/job"
+            }
+          },
+          {
+            "id": "results",
+            "component": "Block",
+            "@catalogId": "urn:a2canvas:catalog:1",
+            "block": {
+              "type": "table",
+              "title": "文件行数",
+              "columns": [
+                "路径",
+                "行数"
+              ],
+              "rows": {
+                "@path": "/rows"
+              }
+            }
+          },
+          {
+            "id": "notes",
+            "component": "Block",
+            "@catalogId": "urn:a2canvas:catalog:1",
+            "block": {
+              "type": "review",
+              "issues": [
+                {
+                  "id": "source",
+                  "title": "查看项目入口",
+                  "location": "src/index.ts:1"
+                }
+              ]
+            }
+          }
+        ],
+        "dataModel": {
+          "job": {
+            "type": "text",
+            "text": "等待提交参数"
+          },
+          "rows": []
+        }
+      }
+    }
+  ]
+}

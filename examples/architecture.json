@@ -1,0 +1,56 @@
+{
+  "title": "构建链路分析 · 示例",
+  "description": "选择阶段查看明细，在图下方查看改动建议。",
+  "source": "演示数据 · 2026-12-01 至 2026-12-02",
+  "blocks": [
+    {
+      "type": "dashboard",
+      "title": "各阶段失败数",
+      "unit": " 次",
+      "records": [
+        {
+          "date": "2026-12-01",
+          "category": "集成",
+          "value": 16
+        },
+        {
+          "date": "2026-12-02",
+          "category": "集成",
+          "value": 15
+        },
+        {
+          "date": "2026-12-02",
+          "category": "编译",
+          "value": 10
+        },
+        {
+          "date": "2026-12-01",
+          "category": "检查",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "type": "markdown",
+      "text": "## 失败集中在集成阶段\n\n**31 / 45** 次失败发生在集成阶段。建议先核对依赖就绪时间。"
+    },
+    {
+      "type": "mermaid",
+      "text": "flowchart LR\n A[检查] --> B[编译]\n B --> C[集成]\n C --> D[发布]"
+    },
+    {
+      "type": "details",
+      "title": "统计口径",
+      "text": "统计两天的失败次数，包含重试。"
+    },
+    {
+      "type": "code",
+      "language": "typescript",
+      "text": "const ready = await service.isReady()"
+    },
+    {
+      "type": "diff",
+      "text": "- await runTests()\n+ await waitForService()\n+ await runTests()"
+    }
+  ]
+}

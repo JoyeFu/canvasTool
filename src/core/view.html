@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canvas</title>
 <style>
@@ -51,7 +51,7 @@ th button { all: unset; display: inline-flex; gap: 4px; cursor: pointer; }
 th button:hover, th button:focus-visible { color: var(--text); }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 tbody tr:hover { background: var(--fill); }
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .panel { display: flex; flex-direction: column; }
 .grid > .column > .panel:last-child { flex: 1; }
@@ -66,185 +66,182 @@ tbody tr:hover { background: var(--fill); }
 .chart svg { display: block; width: 100%; height: auto; }
 .chart text { fill: var(--faint); font-size: 11px; }
 .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px; font-size: 12px; white-space: nowrap; box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); display: none; z-index: 1; }
+.controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px }
+input,button,select { font: inherit; color: inherit; accent-color:var(--info) }
+button,input[type=search],select { border:1px solid var(--line); background:var(--surface); border-radius:6px; padding:6px 10px; max-width:100% }
+button { cursor:pointer }
+button:disabled { opacity:.5 }
+button:focus-visible, input:focus-visible { outline:2px solid var(--info) }
+.panel label { display:block; margin-bottom:6px }
+.panel pre { margin-top:8px }
+@media print { .controls, .tablist { display:none } .scroll,pre { overflow:visible; white-space:pre-wrap } }
+img { max-width:100%; height:auto; display:block; margin:auto }
+summary { cursor:pointer; font-weight:600 }
+details > button { float:right; margin:6px }
+.markdown { overflow:auto; overflow-wrap:anywhere }
+.markdown p { margin:.5em 0 }
+.markdown a,.hljs-keyword,.hljs-title { color:var(--info) }
+.hljs-string,.hljs-addition { color:var(--success) }
+.hljs-number,.hljs-deletion { color:var(--danger) }
+.hljs-comment { color:var(--muted) }
+.bar { display:flex; width:100%; justify-content:space-between; gap:8px; margin:6px 0; text-align:left;
+  background:linear-gradient(to right,color-mix(in srgb,var(--info) 16%,var(--surface)) var(--amount),var(--surface) var(--amount)) }
+.bar[aria-pressed=true] { border-color:var(--info) }
+.bar span { overflow-wrap:anywhere }
+.fields { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)) }
+.fields label { display:flex; flex-direction:column; gap:5px; font-size:13px }
+.fields input:not([type=checkbox]), .fields select { padding:8px; border-radius:6px; border:1px solid var(--line); background:var(--bg); width:100% }
+.fields input[type=checkbox] { width:18px; height:18px }
+progress { width:100%; accent-color:var(--info) }
+.map-viewport { overflow:auto; max-height:420px; background:radial-gradient(var(--line) 1px,transparent 1px) 0 0/16px 16px,var(--bg); border:1px solid var(--line); border-radius:8px; cursor:grab; user-select:none }
+.map-viewport svg {display:block;margin:auto}
+.map-viewport g {cursor:pointer}
+.map-detail {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;overflow-wrap:anywhere}
+.map-detail strong {display:block;margin-bottom:6px}
+.map-detail > div {max-height:215px;overflow:auto}
+.neighbor {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.neighbor button {padding:3px 7px}
+.case-row summary {font-weight:400}
+.case-row summary .muted {float:right;font-variant-numeric:tabular-nums}
+.case-row b {display:inline-block;border-radius:4px;background:color-mix(in srgb,currentColor 9%,transparent);padding:1px 6px;margin-right:6px}
+.case-row details p {font-size:12px}
+.neighbor {margin-top:6px;font-size:12px}
+.map-viewport {height:410px;max-height:55vh}
+.map-viewport > span {display:block;padding:20px}
+.neighbor span {display:block}
+.case-row {display:flex;align-items:flex-start;padding:10px 0;gap:8px;border-top:1px solid var(--line)}
+.case-row details {min-width:0;flex:1;overflow-wrap:anywhere}
+.case-row details button {float:none}
+.case-row pre {max-height:260px}
+.case-passed {color:var(--success)}
+.case-failed {color:var(--danger)}
+.case-skipped {color:var(--muted)}
+.insights { min-width:0; overflow-wrap:anywhere }
+.insights .controls {margin-bottom:0}
+.insights input[type=range] {max-width:100%;accent-color:var(--info)}
+.insights textarea,.insights input[type=text] {font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;max-width:100%}
+.capture-area { display:grid;gap:14px; justify-content:center }
+.capture-area.paired { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.capture-area b {display:block;font-size:12px;text-align:center;margin-bottom:8px}
+.capture-frame { max-width:100%;width:fit-content;margin:auto;position:relative;cursor:crosshair;box-shadow:0 0 0 1px var(--line) }
+.capture-frame img { max-height:580px;width:auto }
+.capture-frame .capture-layer { position:absolute;inset:0;width:100%;height:100% }
+.capture-pin { position:absolute;transform:translate(-50%,-50%);border-radius:16px;background:#bd2652;color:white;font-weight:700;padding:1px 6px;pointer-events:none }
+.trace-tree {overflow:auto;max-height:440px}
+.trace-line {display:grid;grid-template-columns:36% 1fr 92px;align-items:center;gap:10px;min-width:460px}
+.trace-line > div {display:flex;min-width:0}
+.trace-line button {border:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.trace-name[aria-pressed=true] {color:var(--info);background:var(--fill)}
+.trace-line .trace-track {position:relative;height:18px;background:var(--fill);padding:0;border-radius:3px}
+.trace-track i {position:absolute;top:0;bottom:0;min-width:2px;border-radius:3px;background:var(--info)}
+.trace-track .trace-error {background:var(--danger)}
+.trace-track .trace-skipped {background:var(--muted)}
+.trace-line > span {text-align:right;font-variant-numeric:tabular-nums}
+.flame {max-height:300px;overflow:auto;display:grid;gap:3px}
+.flame-row {position:relative;height:26px;background:var(--fill)}
+.flame-row button {position:absolute;overflow:hidden;min-width:2px;text-align:left;text-indent:6px;text-overflow:ellipsis;white-space:nowrap;padding:0;height:26px;font-size:12px;border-radius:4px;border:1px solid var(--surface);background:color-mix(in srgb,var(--info) 18%,var(--surface))}
+.flame-row:nth-child(even) button {background:color-mix(in srgb,var(--success) 20%,var(--surface))}
+.flame .flame-row .flame-error {background:color-mix(in srgb,var(--danger) 30%,var(--surface))}
+.flame .flame-row .flame-skipped {background:var(--line)}
+.flame-row button[aria-pressed=true] {border-color:var(--info)}
+hr {border:0;border-top:1px solid var(--line);width:100%;margin:0}
+hr.vertical {border-left:1px solid var(--line);width:1px;height:100%;min-height:1em}
+.planning {min-width:0;overflow-wrap:anywhere}
+.planning .controls {margin:0}
+.api-header {display:flex;align-items:center;gap:12px;background:var(--fill);padding:10px;border-radius:6px}
+.api-header strong,.json-number,.json-boolean {color:var(--info)}
+.api-header b {margin-left:auto}
+.json-tree {padding:12px;max-height:440px;overflow:auto;background:var(--bg);border-radius:6px;font:13px/1.85 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.json-indent {padding-left:15px;border-left:1px solid var(--line);margin-left:4px}
+.json-string {color:var(--success)}
+.json-null,.json-object,.json-array {color:var(--muted)}
+.matrix {overflow:auto}
+.heat-grid th,.heat-grid td {padding:3px;border:none;text-align:center;vertical-align:middle}
+.heat-grid th {font-size:12px;white-space:normal}
+.heat-grid button {padding:12px 6px;min-width:44px;width:100%;font-weight:600;border:none;border-radius:4px}
+.schedule {--label:min(36%,180px);--num:45px}
+.schedule-item {width:100%;display:grid;grid-template-columns:var(--label) 1fr var(--num);gap:8px;align-items:center;text-align:left;border:1px solid transparent;border-radius:5px;overflow-wrap:anywhere;padding:7px}
+.schedule-item[aria-pressed=true] {background:var(--fill)}
+.schedule-item.predecessor {border-color:var(--info)}
+.schedule-item .muted {display:block;font-size:11px}
+.schedule-item>span:last-child {text-align:right;font-variant-numeric:tabular-nums}
+.schedule-axis {margin:0 calc(var(--num) + 16px) 6px calc(var(--label) + 16px);font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between}
+.schedule-track {position:relative;height:17px;border-radius:4px;background:var(--fill)}
+.schedule-bar {position:absolute;background:color-mix(in srgb,var(--info) 24%,var(--surface));height:100%;border-radius:4px;overflow:hidden;min-width:2px}
+.schedule-bar i {display:block;height:100%;background:var(--info)}
+.planning .callout button {padding:3px 8px;margin:2px}
+@media print {
+  :root {color-scheme:light}
+  * {print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body {background:white;font-size:12px}
+  main,.column,.panel,.tabs {display:block;max-width:none;padding:0}
+  .column>*,main>* {margin-bottom:12px}
+  .panel {padding:12px}
+  h1,h2,h3,summary {break-after:avoid}
+  h2 {font-size:15px;margin-bottom:8px}
+  tr,.stat,.schedule-item,.chart,.callout,.case-row,.trace-line,.matrix,img {break-inside:avoid}
+  .json-tree,.matrix,.scroll,.trace-tree,.case-row pre,.flame,.map-detail>div,.markdown {max-height:none;overflow:visible}
+  .json-tree {font-size:11px;line-height:1.6}
+  table {table-layout:fixed;font-size:11px}
+  th,td,th button,code,pre {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+  .heat-grid button {min-width:0;padding:8px 1px}
+  .schedule-item {font-size:11px}
+  .print-tab {break-inside:avoid;margin-bottom:16px}
+  .print-tab:first-child {break-before:page}
+  .planning .callout {display:none}
+  .planning .column {margin-bottom:8px}
+  .json-indent {padding-left:10px}
+  .print-capture {break-inside:avoid}
+  .print-capture img {max-height:380px}
+  .print-tab .planning {padding:8px}
+  .print-tab .column>* {margin-bottom:4px}
+  .print-tab .json-tree {padding:7px;line-height:1.42}
+  .print-tab .column {margin-bottom:5px}
+  .print-tab .panel {margin-bottom:8px}
+  .print-tab th,.print-tab td {padding:5px 12px}
+  .heat-grid th {white-space:normal}
+  .heat-grid button {color:var(--text)!important;background:color-mix(in srgb,var(--info) var(--shade),white)!important}
+  header {gap:5px}
+  .schedule-item {padding:4px}
+  .map-viewport {height:auto;max-height:none;overflow:visible}
+  .map-viewport svg {max-width:100%;height:auto}
+  .grid {grid-template-columns:1fr}
+  .stats {grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+  details>button {display:none}
+}
+.export-dialog {width:min(680px,94vw);max-height:85vh;padding:22px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px}
+.review-panel article {overflow-wrap:anywhere}
+.review-panel .controls {flex-wrap:wrap}
+.review-quote,.review-proposal,.review-message {white-space:pre-wrap;margin:8px 0 12px}
+.review-quote,.review-proposal {padding:8px 12px;border-left:3px solid var(--muted);background:var(--fill);max-height:160px;overflow:auto}
+.review-proposal {border-color:var(--success);background:color-mix(in srgb,var(--success) 10%,var(--surface))}
+.review-panel .muted {font-size:12px}
+.review-panel .review-quote small,.review-panel .review-proposal small {display:block;color:var(--muted);margin-bottom:3px}
+.review-panel article .controls {margin-top:8px}
+.review-panel article .controls button.primary {background:var(--info);color:white}
+.review-panel .controls button {font-size:13px}
+.review-panel .controls h2 {margin:0 auto 0 0}
+.edit-target {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px}
+.edit-trigger {font-size:12px;color:var(--info)}
+.text-editor textarea,.edit-line {display:block;width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0 12px;color:var(--text);background:var(--surface);font:inherit}
+.text-editor label {display:block;margin-top:12px}
+.edit-line {max-height:160px;overflow:auto}
+.edit-line mark {background:#ffdfaa;color:#553700}
+.edit-line:last-child mark {background:#baf5d9;color:#12432c}
+.export-dialog::backdrop {background:#10182880}
+.export-dialog h2,.export-dialog .controls,.export-dialog fieldset,.export-dialog p {margin:0 0 14px}
+.export-dialog fieldset {border:1px solid var(--line);border-radius:8px;display:flex;flex-wrap:wrap;gap:8px 16px}
+.export-dialog fieldset label {margin:0}
+.export-dialog .matrix {max-height:240px}
+.export-dialog p {color:var(--muted)}
+.export-dialog .controls:last-child {margin:18px 0 0;justify-content:flex-end}
+.export-dialog .controls:last-child button:last-child {background:var(--info);color:white}
 </style>
 </head>
 <body>
+<!-- libraries -->
 <main id="root"></main>
-<script type="application/json" id="data">__CANVAS_DATA__</script>
-<script>
-(() => {
-  const data = JSON.parse(document.getElementById("data").textContent)
-  const number = (value) => typeof value === "number" ? value.toLocaleString(undefined, { maximumFractionDigits: 2 }) : value
-  const el = (tag, props = {}, children = []) => {
-    const node = document.createElement(tag)
-    for (const [key, value] of Object.entries(props)) {
-      if (key === "class") node.className = value
-      else if (key === "tone") node.style.setProperty("--tone", `var(--${value || "neutral"})`)
-      else if (key.startsWith("on")) node.addEventListener(key.slice(2), value)
-      else node.setAttribute(key, value)
-    }
-    node.append(...[children].flat().filter((child) => child !== undefined && child !== null && child !== false))
-    return node
-  }
-  const svg = (tag, attrs = {}, children = []) => {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag)
-    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
-    node.append(...[children].flat())
-    return node
-  }
-  const inline = (value) => String(value).split(/(`[^`]+`|\*\*[^*]+\*\*)/).filter(Boolean).map((part) =>
-    part.startsWith("`") && part.endsWith("`") && part.length > 2 ? el("code", {}, part.slice(1, -1))
-    : part.startsWith("**") && part.endsWith("**") && part.length > 4 ? el("strong", {}, part.slice(2, -2))
-    : part)
-  const column = (blocks) => el("div", { class: "column" }, blocks.map(render))
-
-  function table(block) {
-    let sort = { index: -1, dir: 1 }
-    const body = el("tbody")
-    const numeric = block.columns.map((_, index) => block.rows.length > 0 && block.rows.every((row) => typeof row[index] === "number"))
-    const buttons = block.columns.map((name, index) => el("button", {
-      type: "button",
-      title: "Sort",
-      onclick: () => {
-        sort = sort.index === index ? (sort.dir === 1 ? { index, dir: -1 } : { index: -1, dir: 1 }) : { index, dir: 1 }
-        draw()
-      },
-    }, name))
-    function draw() {
-      const rows = sort.index === -1 ? block.rows : block.rows.toSorted((a, b) => {
-        const left = a[sort.index], right = b[sort.index]
-        return sort.dir * (numeric[sort.index] ? left - right : String(left).localeCompare(String(right)))
-      })
-      buttons.forEach((button, index) => {
-        button.textContent = block.columns[index] + (sort.index === index ? (sort.dir === 1 ? " ↑" : " ↓") : "")
-      })
-      body.replaceChildren(...rows.map((row) => el("tr", {}, row.map((cell, index) =>
-        el("td", numeric[index] ? { class: "num" } : {}, numeric[index] ? number(cell) : inline(cell))))))
-    }
-    draw()
-    return el("section", { class: "panel" }, [
-      block.title && el("h3", {}, block.title),
-      el("div", { class: "scroll" }, el("table", {}, [
-        el("thead", {}, el("tr", {}, buttons.map((button, index) => el("th", numeric[index] ? { class: "num" } : {}, button)))),
-        body,
-      ])),
-    ])
-  }
-
-  function chart(block) {
-    const host = el("div", { class: "chart" })
-    let drawn = 0
-    // Redrawn at the host's width so axis labels keep one size in narrow and wide panels.
-    new ResizeObserver(() => {
-      const width = Math.round(host.clientWidth)
-      if (width === 0 || width === drawn) return
-      drawn = width
-      host.replaceChildren(...plot(block, host, width))
-    }).observe(host)
-    return el("section", { class: "panel" }, [
-      el("h3", {}, block.unit ? `${block.title} (${block.unit})` : block.title),
-      block.series.length > 1 && el("div", { class: "legend" }, block.series.map((series, s) => {
-        const swatch = el("i")
-        swatch.style.background = color(s)
-        return el("span", {}, [swatch, series.name])
-      })),
-      host,
-    ])
-  }
-
-  const color = (index) => `var(--s${index % 6})`
-
-  function plot(block, host, width) {
-    const height = 220, left = 48, right = 12, top = 10, bottom = 26
-    const all = block.series.flatMap((series) => series.values)
-    const low = Math.min(0, ...all), high = Math.max(low + 1e-9, ...all)
-    const magnitude = 10 ** Math.floor(Math.log10((high - low) / 4))
-    const step = [1, 2, 2.5, 5, 10].map((n) => n * magnitude).find((n) => n * 5 >= high - low) || magnitude * 10
-    const floor = Math.floor(low / step) * step, ceil = Math.ceil(high / step) * step
-    const y = (value) => top + (ceil - value) / (ceil - floor) * (height - top - bottom)
-    const band = (width - left - right) / Math.max(1, block.labels.length)
-    const x = (index) => left + band * (index + 0.5)
-    const ticks = Array.from({ length: Math.round((ceil - floor) / step) + 1 }, (_, index) => floor + index * step)
-    const every = Math.ceil(block.labels.length / Math.max(2, Math.floor(width / 64)))
-    const marks = block.kind === "line"
-      ? block.series.flatMap((series, s) => [
-          svg("polyline", { points: series.values.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: color(s), "stroke-width": 2 }),
-          ...series.values.map((v, i) => svg("circle", { cx: x(i), cy: y(v), r: 2.5, fill: color(s) })),
-        ])
-      : block.series.flatMap((series, s) => {
-          const slot = band * 0.72 / block.series.length
-          return series.values.map((v, i) => svg("rect", {
-            x: x(i) - band * 0.36 + slot * s, y: Math.min(y(v), y(0)), width: Math.max(1, slot - 1),
-            height: Math.max(0.5, Math.abs(y(0) - y(v))), rx: 1.5, fill: color(s),
-          }))
-        })
-    const tip = el("div", { class: "tip" })
-    const unit = block.unit ? ` ${block.unit}` : ""
-    const hits = block.labels.map((label, i) => {
-      const hit = svg("rect", { x: left + band * i, y: top, width: band, height: height - top - bottom, fill: "transparent" })
-      hit.addEventListener("pointermove", (event) => {
-        const box = host.getBoundingClientRect()
-        tip.replaceChildren(el("strong", {}, label), ...block.series.map((series) => el("div", {}, `${series.name}: ${number(series.values[i])}${unit}`)))
-        tip.style.display = "block"
-        const at = event.clientX - box.left
-        tip.style.left = `${Math.max(0, at + 12 + tip.offsetWidth > box.width ? at - tip.offsetWidth - 12 : at + 12)}px`
-        tip.style.top = `${Math.max(0, event.clientY - box.top - 20)}px`
-        hit.setAttribute("fill", "color-mix(in srgb, var(--text) 5%, transparent)")
-      })
-      hit.addEventListener("pointerleave", () => { tip.style.display = "none"; hit.setAttribute("fill", "transparent") })
-      return hit
-    })
-    return [
-      svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": block.title }, [
-        ...ticks.map((t) => svg("g", {}, [
-          svg("line", { x1: left, x2: width - right, y1: y(t), y2: y(t), stroke: "var(--line)" }),
-          svg("text", { x: left - 6, y: y(t) + 4, "text-anchor": "end" }, number(t)),
-        ])),
-        ...block.labels.flatMap((label, i) => i % every ? [] : [svg("text", { x: x(i), y: height - 8, "text-anchor": "middle" }, label)]),
-        ...marks,
-        ...hits,
-      ]),
-      tip,
-    ]
-  }
-
-  function tabs(block) {
-    const panel = el("div", { class: "column", role: "tabpanel" })
-    const buttons = block.tabs.map((tab, index) => el("button", { type: "button", role: "tab", onclick: () => show(index) }, tab.label))
-    function show(index) {
-      buttons.forEach((button, i) => button.setAttribute("aria-selected", String(i === index)))
-      panel.replaceChildren(...block.tabs[index].blocks.map(render))
-    }
-    show(0)
-    return el("div", { class: "tabs" }, [el("div", { class: "tablist", role: "tablist" }, buttons), panel])
-  }
-
-  function render(block) {
-    switch (block.type) {
-      case "heading": return el("h2", {}, block.text)
-      case "text": return el("p", block.muted ? { class: "muted" } : {}, inline(block.text))
-      case "callout": return el("div", { class: "callout", tone: block.tone || "info" }, [block.title && el("b", {}, block.title), el("p", {}, inline(block.text))])
-      case "stats": return el("div", { class: "stats" }, block.items.map((item) =>
-        el("div", { class: "stat", tone: item.tone }, [el("strong", {}, number(item.value)), el("span", {}, item.label)])))
-      case "table": return table(block)
-      case "chart": return chart(block)
-      case "list": return el(block.ordered ? "ol" : "ul", {}, block.items.map((item) => el("li", {}, inline(item))))
-      case "code": return el("pre", {}, el("code", {}, block.text))
-      case "grid": return el("div", { class: "grid" }, block.columns.map(column))
-      case "tabs": return tabs(block)
-    }
-  }
-
-  document.title = data.title
-  document.getElementById("root").append(
-    el("header", {}, [
-      el("h1", {}, data.title),
-      data.description && el("p", { class: "muted" }, inline(data.description)),
-      data.source && el("p", { class: "source" }, data.source),
-    ]),
-    ...data.blocks.map(render),
-  )
-})()
-</script>
+<script type="application/json" id="data" data-revision="0" data-actions="">__CANVAS_DATA__</script>
+<!-- view -->
 </body>
 </html>

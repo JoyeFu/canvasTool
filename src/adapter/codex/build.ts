@@ -2,7 +2,7 @@ import fs from "node:fs/promises"
 
 const here = "src/adapter/codex"
 
-export async function build(out, server) {
+export async function build(out: string, server: string) {
   const plugin = `${out}/plugin`
   await fs.cp(`${here}/plugin.json`, `${plugin}/.codex-plugin/plugin.json`)
   await fs.copyFile(`${here}/mcp.json`, `${plugin}/.mcp.json`)
